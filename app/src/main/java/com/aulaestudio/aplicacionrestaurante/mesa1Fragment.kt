@@ -23,11 +23,13 @@ class mesa1Fragment : Fragment() {
 
         val listamenus= arrayOf(
 
-            Menu(1,"menu1",12.99,"pizza"),
-            Menu(2,"menu2",6.00,"lasaña"),
-            Menu(3,"menu3",22.55,"sexos")
+            Menu(1, "Menú Italiano", 12.99, "Pizza Margarita con refresco"),
+            Menu(2, "Menú Casero", 10.50, "Lasaña de carne con pan de ajo"),
+            Menu(3, "Menú Vegetariano", 9.75, "Ensalada César y agua mineral"),
+            Menu(4, "Menú Infantil", 7.99, "Hamburguesa pequeña con patatas y zumo")
 
         )
+
 
         //llamar al campo de las opciones del rango.
         val menusOpcion = view.findViewById<Spinner>(R.id.menus)
@@ -35,39 +37,92 @@ class mesa1Fragment : Fragment() {
 
         //array con las opciones a mostrar en el formu
 
-        val adaptador = ArrayAdapter(
+        val adaptadorBebidas = ArrayAdapter(
             requireContext(),
             android.R.layout.simple_spinner_item,
             listamenus.map { it.nombre } // Solo los nombres se muestran en el Spinner
         )
 
         //estilo por defecto de android studio para las opciones
-        adaptador.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        adaptadorBebidas.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
         //basicamente le dice que use las opciones que definimos
-        menusOpcion.adapter = adaptador
+        menusOpcion.adapter = adaptadorBebidas
+
+        //-------------------------------------------------------------------------//
+        val listabebidas= arrayOf(
+
+            Bebidas(1,"cola",1.00),
+            Bebidas(2,"fanta",2.99),
+            Bebidas(3,"nesttie",1.99)
+
+        )
+
+
+
+
+        //llamar al campo de las opciones del rango.
+        val bebidasOpcion = view.findViewById<Spinner>(R.id.bebidas)
+
+
+        //array con las opciones a mostrar en el formu
+
+        val adaptador2 = ArrayAdapter(
+            requireContext(),
+            android.R.layout.simple_spinner_item,
+            listabebidas.map { it.nombreBeb } // Solo los nombres se muestran en el Spinner
+        )
+
+        //estilo por defecto de android studio para las opciones
+        adaptador2.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        //basicamente le dice que use las opciones que definimos
+        bebidasOpcion.adapter = adaptador2
+
+
+
+
+
+
 
 
         // Buscas los elementos de la pestaña de mesa
         val botonPedir= view.findViewById<Button>(R.id.btnPedidoM1)
 
 
-        //cantidad de menus.
 
+        //cantidad de menus.
         val cantidadMenus = view.findViewById<EditText>(R.id.cantMenus)
+        val cantidadBebidas = view.findViewById<EditText>(R.id.cantBebidas)
 
 
         botonPedir.setOnClickListener {
             val indiceSeleccionado = menusOpcion.selectedItemPosition
+            val indiceSeleccionadoBebida = bebidasOpcion.selectedItemPosition
             val menuSeleccionado = listamenus[indiceSeleccionado]
+            val bebidaSelecionada= listabebidas[indiceSeleccionadoBebida]
+
+
             val cantM= cantidadMenus.text.toString().toIntOrNull() ?: 1
+            val cantB= cantidadBebidas.text.toString().toIntOrNull() ?: 1
             val idMesa = "mesa1"
             val estado = "pendiente"
             val menuEscogido = menuSeleccionado
+            val bebidaEscogida= bebidaSelecionada
+
 
 
             Log.d("Mesa1Pedido", "idmesa: $idMesa, Menu: $menuEscogido, estado: $estado")
 
-            enviarPedido(idMesa, menuEscogido,estado,cantM)
+            enviarPedido(idMesa, menuEscogido,estado,cantM, bebidaEscogida, cantB)
+            // Bloqueamos los elementos
+
+            menusOpcion.isEnabled = false
+            bebidasOpcion.isEnabled = false
+            cantidadMenus.isEnabled = false
+            cantidadBebidas.isEnabled = false
+            botonPedir.isEnabled = false
+
+            // Cambiamos el texto del botón
+            botonPedir.text = "Mesa Reservada"
         }
 
         return view
@@ -75,8 +130,8 @@ class mesa1Fragment : Fragment() {
 
 
 
-    private fun enviarPedido(idMESA: String, menuEscogido: Menu , estado: String, cantM: Int) {
-        val pedido = NuevoPedido(idMESA,menuEscogido,estado, cantM)
+    private fun enviarPedido(idMESA: String, menuEscogido: Menu , estado: String, cantM: Int, Bebida: Bebidas, cantB: Int ) {
+        val pedido = NuevoPedido(idMESA,menuEscogido,estado, cantM,Bebida, cantB)
         Log.d("pedidoEnviado", "Enviando JSON: $pedido")
 
         RetrofitClient.instance.crearPedido(pedido).enqueue(object : retrofit2.Callback<NuevoPedido> {

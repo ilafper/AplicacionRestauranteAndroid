@@ -10,14 +10,17 @@ data class NuevoPedido(
     //recibe un objeto de menu.
     val menu: Menu,
     val estado: String,
-    val cantidadM: Int
-
+    val cantidadM: Int,
+    val bebidas: Bebidas,
+    val cantBeb: Int
 )
 
 
 
 data class Bebidas(
-    val idBebidas: String
+    val id: Int,
+    val nombreBeb: String,
+    val precio: Double,
 
 )
 
